@@ -1,0 +1,27 @@
+
+#Compiled results
+out/
+*_dbg
+*_release
+*.o
+*.so
+*.dll
+*.exe
+/TicToc
+Makefile
+
+#Simulation results
+results/
+*.vec
+*.sca
+*.vci
+*.elog
+
+#Eclipse settings
+.metadata/
+.settings/
+.qtenvrc
+*.tmp
+
+#Other
+.vscode/
