@@ -46,8 +46,6 @@ void Txc1::initialize(){
         event = new cMessage("event");
         counter=par("limit");
         if (strcmp("tic", getName()) == 0) {
-            // create and send first message on gate "out".
-            tictocmsg = new cMessage("tictocMsg");
             //counter=par("limit");
             // The WATCH() statement below will let you examine the variable under
             // Qtenv. After doing a few steps in the simulation, click either
@@ -55,8 +53,11 @@ void Txc1::initialize(){
             // current value displayed in the inspector panel (bottom left).
             WATCH(counter);
             if(par("sendInitMSG").boolValue() == true){
-                EV << "Waiting before sending initial message\n";
-                scheduleAt(simTime()+1.0, event);
+                // create and send first message on gate "out".
+                tictocmsg = new cMessage("tictocMsg");
+                simtime_t delay=par("delayTime");
+                EV << "Waiting before " << delay <<  " second before sending initial message\n";
+                scheduleAt(simTime()+delay, event);
                 //send(msg, "out");
             }
         }
@@ -73,7 +74,6 @@ void Txc1::handleMessage(cMessage *msg)
     // gate `out'. Because both `tic' and `toc' does the same, the message
     // will bounce between the two.
 
-
     if(msg->isSelfMessage()){
         EV << "Waiting time over, sending out message!\n";
         send(tictocmsg, "out");
@@ -83,24 +83,21 @@ void Txc1::handleMessage(cMessage *msg)
         // we don t need to make this change for event because event
         //doesn t live it s module to go to another module
     }
-    else if(strcmp("tic", getName()) == 0){
-        counter--;
-        if(counter==0){
-           EV << getName() << " counter reached 0\n";
-           //In OMNeT++, an event-based simulation stops naturally when there
-           //are no more messages (events) scheduled in the network.
-           delete msg;
-        }
-        else{
-            EV << "Received message " << msg->getName() << ", waiting 1 sec...\n";
-            tictocmsg=msg;
-            scheduleAt(simTime()+1.0, event);
-        }
+    else if(uniform(0, 1) < 0.1){
+        EV << "\"Losing\" message\n";
+        delete msg;
+    }
+    else if(strcmp("tic", getName()) == 0 && --counter==0){
+        EV << getName() << " counter reached 0\n";
+        //In OMNeT++, an event-based simulation stops naturally when there
+        //are no more messages (events) scheduled in the network.
+        delete msg;
     }
     else{
-      EV << "Received message " << msg->getName() << ", waiting 1 sec...\n";
-      tictocmsg=msg;
-      scheduleAt(simTime()+1.0, event);
+        tictocmsg=msg;
+        simtime_t delay=par("delayTime");
+        EV << "Received message " << msg->getName() << ", waiting " << delay << " sec...\n";
+        scheduleAt(simTime()+delay, event);
     }
 
 

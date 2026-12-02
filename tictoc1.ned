@@ -4,6 +4,7 @@ simple Txc1
     	@display("i=block/routing"); //added default icon
     	bool sendInitMSG = default(false);
     	int limit = default(0);
+    	double delayTime @unit(s) = default(exponential(5s));
     gates:
         input in;
         output out;
