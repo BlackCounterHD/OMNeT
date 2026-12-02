@@ -13,6 +13,7 @@ class Txc1 : public cSimpleModule
   private:
     int counter;
     cMessage *event=nullptr;
+    //it s a good practice to have separate messages for timers like schedule
     cMessage *tictocmsg=nullptr;
   protected:
     // The following redefined virtual function holds the algorithm.
@@ -30,11 +31,10 @@ void Txc1::initialize(){
         // to send the first message. Let this be `tic'.
 
         // Am I Tic or Toc?
-
+        event = new cMessage("event");
         if (strcmp("tic", getName()) == 0) {
-            // create and send first message on gate "out". "tictocMsg" is an
-            // arbitrary string which will be the name of the message object.
-            cMessage *msg = new cMessage("tictocMsg");
+            // create and send first message on gate "out".
+            tictocmsg = new cMessage("tictocMsg");
             counter=par("limit");
             // The WATCH() statement below will let you examine the variable under
             // Qtenv. After doing a few steps in the simulation, click either
@@ -43,8 +43,7 @@ void Txc1::initialize(){
             WATCH(counter);
             if(par("sendInitMSG").boolValue() == true){
                 EV << "Waiting before sending initial message\n";
-                event=msg;
-                scheduleAt(simTime()+1.0, msg);
+                scheduleAt(simTime()+1.0, event);
                 //send(msg, "out");
             }
         }
@@ -62,8 +61,13 @@ void Txc1::handleMessage(cMessage *msg)
 
 
     if(msg->isSelfMessage()){
-        EV << "Waiting time over, sending out message!\n ";
-        send(msg, "out");
+        EV << "Waiting time over, sending out message!\n";
+        send(tictocmsg, "out");
+        tictocmsg=nullptr;
+        //if we stop the simulation and the packet is not null beetween messages
+        //it is an error
+        // we don t need to make this change for event because event
+        //doesn t live it s module to go to another module
     }
     else if(strcmp("tic", getName()) == 0){
         counter--;
@@ -75,12 +79,14 @@ void Txc1::handleMessage(cMessage *msg)
         }
         else{
             EV << "Received message " << msg->getName() << ", waiting 1 sec...\n";
-            scheduleAt(simTime()+1.0, msg);
+            tictocmsg=msg;
+            scheduleAt(simTime()+1.0, event);
         }
     }
     else{
       EV << "Received message " << msg->getName() << ", waiting 1 sec...\n";
-      scheduleAt(simTime()+1.0, msg);
+      tictocmsg=msg;
+      scheduleAt(simTime()+1.0, event);
     }
 
 
