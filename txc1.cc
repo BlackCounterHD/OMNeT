@@ -32,10 +32,11 @@ void Txc1::initialize(){
 
         // Am I Tic or Toc?
         event = new cMessage("event");
+        counter=par("limit");
         if (strcmp("tic", getName()) == 0) {
             // create and send first message on gate "out".
             tictocmsg = new cMessage("tictocMsg");
-            counter=par("limit");
+            //counter=par("limit");
             // The WATCH() statement below will let you examine the variable under
             // Qtenv. After doing a few steps in the simulation, click either
             // `tic' or `toc', and you'll find its `counter' variable and its
@@ -47,9 +48,10 @@ void Txc1::initialize(){
                 //send(msg, "out");
             }
         }
+        /*
         if(strcmp("toc", getName()) == 0){
             counter=0;
-        }
+        }*/
 }
 
 void Txc1::handleMessage(cMessage *msg)
