@@ -15,6 +15,8 @@ class Txc1 : public cSimpleModule
     cMessage *event=nullptr;
     //it s a good practice to have separate messages for timers like schedule
     cMessage *tictocmsg=nullptr;
+  public:
+      virtual ~Txc1();
   protected:
     // The following redefined virtual function holds the algorithm.
     virtual void initialize() override;
@@ -23,6 +25,16 @@ class Txc1 : public cSimpleModule
 
 // The module class needs to be registered with OMNeT++
 Define_Module(Txc1);
+
+Txc1::~Txc1()
+{
+    cancelAndDelete(event);
+    //put the mouse on it and see what it does
+    delete tictocmsg;
+    //for freeing the memory
+}
+//the distructor prevents the memory leak's and the undisposed object errors
+
 
 void Txc1::initialize(){
 
