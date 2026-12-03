@@ -29,7 +29,7 @@ simple Toc extends Txc1
             @display("i=,red");  //first arg to change icon
 }
 
-network Tictoc1
+network TicToc1
 {	
     submodules:
         tic: Tic;
