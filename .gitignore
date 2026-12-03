@@ -7,7 +7,7 @@ out/
 *.so
 *.dll
 *.exe
-/TicToc
+TicToc/TicToc
 Makefile
 
 #Simulation results
