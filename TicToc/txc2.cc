@@ -7,11 +7,15 @@ class Tic2 : public cSimpleModule
 {
   private:
     cMessage *event = nullptr;
+    cMessage *tictocmsg = nullptr;
+    int seq = 0;
 
   public:
     virtual ~Tic2();
 
   protected:
+    cMessage *generateNewMessage();
+    void sendCopyOf(cMessage *msg);
     virtual void initialize() override;
     virtual void handleMessage(cMessage *msg) override;
 };
@@ -21,6 +25,19 @@ Define_Module(Tic2);
 Tic2::~Tic2()
 {
     cancelAndDelete(event);
+    delete tictocmsg;
+}
+
+cMessage *Tic2::generateNewMessage(){
+    char msg[30];
+    snprintf(msg,sizeof(msg),"newMessage(%d)",++seq);
+    cMessage *newMsg = new cMessage(msg);
+    return newMsg;
+}
+
+void Tic2::sendCopyOf(cMessage *msg){
+    cMessage *copy = (cMessage*)msg->dup();
+    send(copy,"out");
 }
 
 void Tic2::initialize()
@@ -28,8 +45,8 @@ void Tic2::initialize()
     event = new cMessage("event");
 
     EV << "Sending initial message\n";
-    cMessage *msg = new cMessage("message");
-    send(msg, "out");
+    tictocmsg = generateNewMessage();
+    sendCopyOf(tictocmsg);
 
     simtime_t delay = par("delayTime");
     scheduleAt(simTime() + delay, event);
@@ -39,8 +56,7 @@ void Tic2::handleMessage(cMessage *msg)
 {
     if (msg->isSelfMessage()) {
         EV << "Message didn't arrive! Resending it...\n";
-        cMessage *newMsg = new cMessage("message");
-        send(newMsg, "out");
+        sendCopyOf(tictocmsg);
 
         simtime_t delay = par("delayTime");
         scheduleAt(simTime() + delay, event);
@@ -49,10 +65,12 @@ void Tic2::handleMessage(cMessage *msg)
         EV << "Message arrived!\n";
         cancelEvent(event); // Doar anulăm timer-ul, NU îl ștergem!
         delete msg;         // Ștergem confirmarea primită de la Toc2
+        delete tictocmsg; //delete sterge obectul din memorie nu si tictocmsg
+
 
         EV << "Sending different message!\n";
-        cMessage *newMsg = new cMessage("newMessage");
-        send(newMsg, "out");
+        tictocmsg = generateNewMessage();
+        sendCopyOf(tictocmsg);
 
         simtime_t delay = par("delayTime");
         scheduleAt(simTime() + delay, event);
@@ -76,7 +94,7 @@ void Toc2::handleMessage(cMessage *msg)
         delete msg;
     }
     else{
-        EV << "Sending back message!";
+        EV << "Sending back message!\n";
         send(msg,"out");
     }
 }
