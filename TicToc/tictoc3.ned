@@ -3,9 +3,11 @@ simple Tic3
 {
     parameters:
         @display("i=block/routing");
+        double delayTime @unit(s) = default(exponential(5s));
     gates:
         input in[];
         output out[];
+      //inout gate[];  // declare two way connections
 }
 
 network TicToc3
@@ -35,4 +37,10 @@ network TicToc3
 
         tic[4].out++ --> Channel --> tic[5].in++;
         tic[4].in++ <-- Channel <-- tic[5].out++;
+
+        //tic[0].gate++ <--> Channel <--> tic[1].gate++;
+        //tic[1].gate++ <--> Channel <--> tic[2].gate++;
+        //tic[1].gate++ <--> Channel <--> tic[4].gate++;
+        //tic[3].gate++ <--> Channel <--> tic[4].gate++;
+        //tic[4].gate++ <--> Channel <--> tic[5].gate++;
 }
