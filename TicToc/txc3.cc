@@ -31,6 +31,7 @@ void Tic3::forwardMessage(cMessage *msg){
             //EV << "Gates: " << msg->getArrivalGate()->getIndex() << "\n";
 
             // getArrivalGate() returneaza poarta pe care vine msj ul
+            // ( returneaza null daca e scheduleAt )
             // daca trimitem mesajul pe accelasi nr de poarta pe care a intrat
             // se face repetitie
             while(k==msg->getArrivalGate()->getIndex()){
