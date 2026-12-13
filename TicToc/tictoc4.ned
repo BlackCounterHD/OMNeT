@@ -3,8 +3,10 @@ simple Tic4
 {
     parameters:
         @display("i=block/routing");
-        double delayTime @unit(s) = default(exponential(5s));
-        double delayTimeGenerate @unit(s) = default(exponential(10s));
+        double delayTime @unit(s) = default(5s); //volatile este comutatorul care obligă OMNeT++ să tragă din nou la sorți de fiecare dată când apelezi par(...)
+        //volatile double delayTime @unit(s) = default(exponential(5s)); // fara exponential volatile n are sens
+        //ca sa se aplice trebuie  sa o facem exponential si pe cea din omnetpp.ini ca fara n are prioritate
+        double delayTimeGenerate @unit(s) = default(exponential(10s)); // exponential este formula matematica care trage un numar la sor?i.
     gates:
         input in[];
         output out[];
