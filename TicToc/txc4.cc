@@ -9,6 +9,7 @@ class Tic4 : public cSimpleModule{
     cMessage *eventHold = nullptr;
     cMessage *eventGenerate = nullptr;
     cQueue queue;
+    // FIECARE MODUL ARE PROPIUL QUEUE !!!!
   public:
     virtual ~Tic4();
   protected:
@@ -23,6 +24,10 @@ Define_Module(Tic4);
 Tic4::~Tic4()
 {
     cancelAndDelete(eventHold);
+    cancelAndDelete(eventGenerate);
+    while(queue.isEmpty()!=true){
+        delete queue.pop();
+    }
 }
 
 tictocmsg3 *Tic4::generateMessage(){
@@ -46,6 +51,7 @@ void Tic4::initialize(){
     eventGenerate = new cMessage("generate");
     simtime_t delay = par("delayTimeGenerate");
     scheduleAt(simTime() + delay, eventGenerate);
+    //Toate Modulele isi incep generarea de mesaj.
 
 }
 
@@ -54,26 +60,40 @@ void Tic4::handleMessage(cMessage *msg){
     if(msg==eventGenerate){
             EV << "Waited for " <<par("delayTimeGenerate") <<" seconds, Generating message...\n";
             queue.insert(generateMessage());
-            simtime_t delay = par("delayTime");
-            scheduleAt(simTime() + delay, eventHold);
+            if(!eventHold->isScheduled()){  //Daca se face deja forward la un mesaj in else trebuie sa asteptam sa se elibereze eventHold!!!
+                simtime_t delay = par("delayTime");
+                scheduleAt(simTime() + delay, eventHold);
+            }
+            simtime_t delay = par("delayTimeGenerate");
+            scheduleAt(simTime() + delay, eventGenerate);
     }
     else if(msg==eventHold){
-
+            EV << "Waited for " <<par("delayTime") <<" seconds, Sending message...\n";
+            tictocmsg3 *fmsg = check_and_cast<tictocmsg3 *>(queue.pop());
+            forwardMessage(fmsg);
+            if(queue.isEmpty()!=true){
+                simtime_t delay = par("delayTime");
+                scheduleAt(simTime() + delay, eventHold);
+            }
+            //Daca 3 mesaje sunt generate si ele trec toate intr un modul
+            //o sa ajunga toate pe ramura de else unde doar unul v a intra
+            // in eventhold si restul doar v or fi adaugate in queue - ul modulului
+            // deci in if - ul cu msg == eventhold verificam daca mai avem mesaje care
+            // nu au trecut printr - un eventHold
     }
     else{
         tictocmsg3 *message = check_and_cast<tictocmsg3 *>(msg);
         if(getIndex() == message->getDestination()){
             EV << "Message " << message << " arrived after " << message->getHopCount() << " hops.\n";
             delete msg;
-            EV << "Generating another message: ";
-            ttmsg3 = generateMessage();
-            EV << ttmsg3 << endl;
         }
         else{
-            ttmsg3 = message;
+            queue.insert(message);
+            if(!eventHold->isScheduled()){  //Daca se face deja forward la un mesaj in msg==eventGenerate trebuie sa asteptam sa se elibereze eventHold!!!
+                simtime_t delay = par("delayTime");
+                scheduleAt(simTime() + delay, eventHold);
+            }
         }
-            simtime_t delay = par("delayTime");
-            scheduleAt(simTime() + delay, eventHold);
     }
 
 }
