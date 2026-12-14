@@ -10,14 +10,18 @@ class Tic5 : public cSimpleModule{
     cMessage *eventGenerate = nullptr;
     cQueue queue;
     // FIECARE MODUL ARE PROPIUL QUEUE !!!!
-    long numSent;
-    long numReceived;
+    long numSent;     //messages sent
+    long numReceived;     //messages received
+    cHistogram hopCountStats; //Acesta pregateste graficul
+    cOutVector hopCountVector; //Acestea inregistreaza valorile
+
   public:
     virtual ~Tic5();
   protected:
     virtual void initialize() override;
     virtual void handleMessage(cMessage *msg) override;
     virtual void refreshDisplay() const override; // folosim virtual ca sa ne asiguram ca nu folosim functia pe care o override uim din cSimpleModule
+    virtual void finish() override;
     void forwardMessage(tictocmsg3 *msg);
     tictocmsg3 *generateMessage();
 };
@@ -54,6 +58,8 @@ void Tic5::initialize(){
     numReceived = 0;
     WATCH(numSent);
     WATCH(numReceived);
+    hopCountStats.setName("hopCountStats");
+    hopCountVector.setName("HopCount");
     eventHold = new cMessage("hold");
     eventGenerate = new cMessage("generate");
     simtime_t delay = par("delayTimeGenerate");
@@ -93,6 +99,8 @@ void Tic5::handleMessage(cMessage *msg){
         tictocmsg3 *message = check_and_cast<tictocmsg3 *>(msg);
         if(getIndex() == message->getDestination()){
             EV << "Message " << message << " arrived after " << message->getHopCount() << " hops.\n";
+            hopCountVector.record(message->getHopCount());
+            hopCountStats.collect(message->getHopCount());
             numReceived++;
             delete msg;
         }
@@ -134,9 +142,24 @@ void Tic5::refreshDisplay() const{
 
     char msg[40];
     snprintf(msg,sizeof(msg),"R:%ld|S:%ld",numReceived,numSent);
-    getDisplayString().setTagArg("t", 0, buf);
+    getDisplayString().setTagArg("t", 0, msg);
 }
 
+void Tic5::finish()
+{
+    // This function is called by OMNeT++ at the end of the simulation.
+    EV << "Sent:     " << numSent << endl;
+    EV << "Received: " << numReceived << endl;
+    EV << "Hop count, min:    " << hopCountStats.getMin() << endl;
+    EV << "Hop count, max:    " << hopCountStats.getMax() << endl;
+    EV << "Hop count, mean:   " << hopCountStats.getMean() << endl;
+    EV << "Hop count, stddev: " << hopCountStats.getStddev() << endl;
+
+    recordScalar("#sent", numSent);
+    recordScalar("#received", numReceived);
+
+    hopCountStats.recordAs("hop count");
+}
 
 
 
