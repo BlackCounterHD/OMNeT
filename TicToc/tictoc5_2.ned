@@ -8,7 +8,7 @@ simple Tic5_2
         //ca sa se aplice trebuie  sa o facem exponential si pe cea din omnetpp.ini ca fara n are prioritate
         volatile double delayTimeGenerate @unit(s) = default(exponential(10s)); // exponential este formula matematica care trage un numar la sorti.
         @signal[arrival](type="long");
-        @statistic[hopCount](title="hop count"; source="arrival"; record=vector,stats; interpolationmode=none);
+        @statistic[hopCount](title="hop count"; source="arrival"; record=vector,stats,mean,max; interpolationmode=none);
         //The source key specifies the signal we want our statistic to attach to.
         // The record key can be used to tell what should be done with the received data.
         //In our case we specify that each value must be saved in a vector file (vector) and also we need to calculate
