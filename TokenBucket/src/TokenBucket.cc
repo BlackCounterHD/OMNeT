@@ -9,8 +9,8 @@ class TokenBucket : public cSimpleModule
   private:
     double R;
     double B;
-    int bufferCapacity;
-    double discardThreshold;
+    int bufferCapacity; //queue size
+    double discardThreshold; //discard at (0.8) precent
 
     double tokens;
     simtime_t lastUpdate;
@@ -54,7 +54,7 @@ void TokenBucket::initialize()
     tokens = B; // Găleata pornește plină la capacitatea de burst B
     lastUpdate = simTime();
 
-    txEvent = new cMessage("txComplete");
+    txEvent = new cMessage("txComplete"); //mesja de timer
     queue.setName("packetBuffer");
 
     conformedSignal = registerSignal("conformedPkt");
@@ -71,7 +71,7 @@ void TokenBucket::initialize()
 void TokenBucket::updateTokens()
 {
     simtime_t now = simTime();
-    double elapsed = (now - lastUpdate).dbl();
+    double elapsed = (now - lastUpdate).dbl(); //.dbl()converts simulation time in seconds to double
     if (elapsed > 0) {
         tokens = std::min(B, tokens + elapsed * R);
         lastUpdate = now;
@@ -83,6 +83,7 @@ void TokenBucket::startNextTransmission()
     if (!queue.isEmpty() && !txEvent->isScheduled()) {
         IPPacket *headPkt = check_and_cast<IPPacket *>(queue.front());
         simtime_t txDuration = (double)headPkt->getBitLength() / R;
+        //timpul necesar pentru a transmite bitii pachetului la rata R
         scheduleAt(simTime() + txDuration, txEvent);
     }
 }

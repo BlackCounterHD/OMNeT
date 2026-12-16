@@ -7,7 +7,7 @@ class Generator : public cSimpleModule
 {
   private:
     cMessage *sendEvent = nullptr;
-    long packetSeq = 0;
+    long packetSeq = 0; //Counting the packets
 
   public:
     virtual ~Generator();
