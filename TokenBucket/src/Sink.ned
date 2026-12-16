@@ -1,4 +1,4 @@
-package tokenbucket; // Verifica sa coincida cu src/package.ned
+package tokenbucket;
 
 simple Sink
 {
